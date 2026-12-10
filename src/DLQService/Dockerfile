@@ -28,9 +28,12 @@ RUN echo "Build ID: ${BUILD_ID}, Git SHA: ${GIT_SHA}"
 
 # Build with no cache and force clean rebuild
 # Disable incremental compilation and use single-threaded compilation to avoid state machine issues
-# Note: PublishSingleFile bundles ASP.NET Core framework assemblies, so runtime-deps is sufficient
+# Pin the bundled .NET runtime for CVE-2026-128145.
+# The self-contained executable bundles ASP.NET Core, so runtime-deps is sufficient.
 RUN dotnet publish DLQService.fsproj \
     -c Release \
+    --self-contained true \
+    -p:RuntimeFrameworkVersion=10.0.16 \
     -o /app/publish \
     -p:PublishTrimmed=true \
     -p:PublishSingleFile=true \
