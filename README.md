@@ -400,7 +400,7 @@ None of them set: the connection is plain, exactly as before. All three set: the
 From the repository root or the service folder:
 
 ```bash
-dotnet tool restore        # installs the Paket alpha CLI from the manifest
+dotnet tool restore        # installs the Paket CLI from the manifest
 dotnet paket restore       # restores locked dependencies via Paket
 cd src/DLQService
 dotnet build
@@ -533,8 +533,8 @@ NATS_SERVER_BIN=/path/to/nats-server dotnet fsi tests/NatsTls.Tests.fsx
 
 ## Package Management
 
-- Package resolution is handled by [`paket`](https://fsprojects.github.io/Paket/) (alpha channel) instead of NuGet.
-- The manifest at `.config/dotnet-tools.json` pins `paket` to `10.0.0-alpha011`; run `dotnet tool restore` after cloning.
+- [Paket](https://fsprojects.github.io/Paket/) resolves the project's NuGet dependencies.
+- The manifest at `.config/dotnet-tools.json` pins the Paket version. Run `dotnet tool restore` after cloning.
 - Dependencies live in `paket.dependencies`/`paket.lock`, while per-project requirements continue to use `paket.references`.
 - MSBuild hooks (`.paket/Paket.Restore.props|targets`) ensure `dotnet build`/`dotnet publish` automatically invoke Paket.
 

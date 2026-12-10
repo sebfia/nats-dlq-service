@@ -14,7 +14,7 @@
 // The NATS.Client.Core version matches paket.lock.
 
 #r "nuget: Expecto, 11.1.1"
-#r "nuget: NATS.Client.Core, 3.2.0"
+#r "nuget: NATS.Client.Core, 3.4.1"
 #load "../src/DLQService/NatsTls.fs"
 
 open System

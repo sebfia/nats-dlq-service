@@ -1,7 +1,7 @@
 ###############
 # Build stage #
 ###############
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS build
 
 # Build argument to force cache invalidation
 ARG BUILD_ID=1
@@ -16,7 +16,7 @@ COPY paket.lock ./
 COPY .config ./.config
 COPY src ./src
 
-# Install manifest tools (Paket alpha) and restore dependencies
+# Install manifest tools and restore dependencies
 RUN dotnet tool restore
 RUN dotnet tool run paket restore
 
@@ -28,9 +28,12 @@ RUN echo "Build ID: ${BUILD_ID}, Git SHA: ${GIT_SHA}"
 
 # Build with no cache and force clean rebuild
 # Disable incremental compilation and use single-threaded compilation to avoid state machine issues
-# Note: PublishSingleFile bundles ASP.NET Core framework assemblies, so runtime-deps is sufficient
+# Pin the bundled .NET runtime for CVE-2026-128145.
+# The self-contained executable bundles ASP.NET Core, so runtime-deps is sufficient.
 RUN dotnet publish DLQService.fsproj \
     -c Release \
+    --self-contained true \
+    -p:RuntimeFrameworkVersion=10.0.16 \
     -o /app/publish \
     -p:PublishTrimmed=true \
     -p:PublishSingleFile=true \
@@ -41,7 +44,7 @@ RUN dotnet publish DLQService.fsproj \
 ################
 # Runtime stage#
 ################
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-alpine
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.16-alpine3.24
 
 # HEALTHCHECK_URLS is deliberately not set: the toolkit's probe listener
 # detects DOTNET_RUNNING_IN_CONTAINER / KUBERNETES_SERVICE_HOST and binds
